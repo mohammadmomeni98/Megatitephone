@@ -1,0 +1,23 @@
+name: Publish verified Seda binaries
+on:
+  push:
+    branches: [publish-seda-07]
+    paths: ['parts/**']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat parts/apk.* > Seda07.apk
+          cat parts/exe.* > Seda.exe
+          echo "9cfe7379bc1e5db651dbddec0089b70859fa134ceed9bf4038ba5f81ba7fb242  Seda07.apk" > SHA256SUMS
+          echo "e759ee0f330d556db3800d99d6fb706ee26b7934ed6f61eaa3d41b309992354b  Seda.exe" >> SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.7 Seda07.apk Seda.exe SHA256SUMS --target 5eeff32e186fb6adbbbea3ef85bd0972edf7a423 --title "Seda 0.7" --notes "Android 0.7 and Windows x64 0.7.1 test builds. Windows executable is unsigned."
